@@ -14,7 +14,7 @@ import 'package:miaid/services/smart_ring_service.dart';
 import 'package:miaid/utils/configure_dependencies.dart';
 import 'package:miaid/view/user/calling/call_ring_tiles.dart';
 import 'package:miaid/view/user/smart_ring/family/ring_alert_settings_screen.dart';
-import 'package:miaid/view/user/smart_ring/family/ring_alerts_screen.dart';
+import 'package:miaid/view/user/smart_ring/family/ring_family_screen.dart';
 import 'package:miaid/view/user/smart_ring/family/ring_trend_screen.dart';
 import 'package:miaid/view/user/smart_ring/family/ring_family_widgets.dart';
 import 'package:miaid/view/user/smart_ring/smart_ring_format.dart';
@@ -784,78 +784,83 @@ class _SmartRingScreenState extends State<SmartRingScreen> {
     await _ring.setNickname(result);
   }
 
-  /// 右上角「更多」底部弹层：全天监测、戒指设置、家人提醒设置、改昵称、解绑。
+  /// 右上角「更多」底部弹层：全天监测、戒指设置、提醒设置、家人共享、改昵称、解绑。
+  /// 条目多于默认半屏高度时可滚动（isScrollControlled + SingleChildScrollView）。
   Future<void> _showActions() async {
     final s = S.of(context);
     final action = await showModalBottomSheet<String>(
       context: context,
       backgroundColor: Colors.transparent,
+      isScrollControlled: true,
       builder: (context) => Container(
+        constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.85),
         decoration: const BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
         padding: EdgeInsets.fromLTRB(12, 12, 12, 16 + MediaQuery.of(context).padding.bottom),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.kb1b1b1.withOpacity(0.5),
-                borderRadius: BorderRadius.circular(2),
+        child: SingleChildScrollView(
+            child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.kb1b1b1.withOpacity(0.5),
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
+              const SizedBox(height: 12),
+              _actionRow(
+                icon: Icons.schedule,
+                color: AppColors.k0cbcc5,
+                title: s.smartRingAllDayMonitoring,
+                subtitle: s.smartRingAllDayMonitoringDesc,
+                onTap: () => Navigator.pop(context, 'monitoring'),
+              ),
+              _actionRow(
+                icon: Icons.tune,
+                color: AppColors.k5251f7,
+                title: s.smartRingDeviceSettings,
+                subtitle: s.smartRingDeviceSettingsDesc,
+                onTap: () => Navigator.pop(context, 'device'),
+              ),
+              _actionRow(
+                icon: Icons.notifications_active_outlined,
+                color: AppColors.k0CC58F,
+                title: s.ringAlertSettings,
+                subtitle: s.ringAlertSettingsMenuDesc,
+                onTap: () => Navigator.pop(context, 'alerts'),
+              ),
+              _actionRow(
+                icon: Icons.family_restroom,
+                color: AppColors.k30bee6,
+                title: s.ringFamily,
+                subtitle: s.ringFamilyMenuDesc,
+                onTap: () => Navigator.pop(context, 'family'),
+              ),
+              _actionRow(
+                icon: Icons.edit,
+                color: AppColors.ke68c30,
+                title: s.smartRingRename,
+                subtitle: s.smartRingRenameDesc,
+                onTap: () => Navigator.pop(context, 'rename'),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                child: Divider(height: 1, color: AppColors.kf4f4f4),
+              ),
+              _actionRow(
+                icon: Icons.link_off,
+                color: AppColors.ke63030,
+                title: s.smartRingUnbind,
+                subtitle: s.smartRingUnbindDesc,
+                destructive: true,
+                onTap: () => Navigator.pop(context, 'unbind'),
+              ),
+            ],
             ),
-            const SizedBox(height: 12),
-            _actionRow(
-              icon: Icons.schedule,
-              color: AppColors.k0cbcc5,
-              title: s.smartRingAllDayMonitoring,
-              subtitle: s.smartRingAllDayMonitoringDesc,
-              onTap: () => Navigator.pop(context, 'monitoring'),
-            ),
-            _actionRow(
-              icon: Icons.tune,
-              color: AppColors.k5251f7,
-              title: s.smartRingDeviceSettings,
-              subtitle: s.smartRingDeviceSettingsDesc,
-              onTap: () => Navigator.pop(context, 'device'),
-            ),
-            _actionRow(
-              icon: Icons.notifications_active_outlined,
-              color: AppColors.k0CC58F,
-              title: s.ringAlertSettings,
-              subtitle: s.ringAlertSettingsMenuDesc,
-              onTap: () => Navigator.pop(context, 'alerts'),
-            ),
-            _actionRow(
-              icon: Icons.history,
-              color: AppColors.k30bee6,
-              title: s.ringAlertMyRecords,
-              subtitle: s.ringAlertMyRecordsDesc,
-              onTap: () => Navigator.pop(context, 'records'),
-            ),
-            _actionRow(
-              icon: Icons.edit,
-              color: AppColors.ke68c30,
-              title: s.smartRingRename,
-              subtitle: s.smartRingRenameDesc,
-              onTap: () => Navigator.pop(context, 'rename'),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              child: Divider(height: 1, color: AppColors.kf4f4f4),
-            ),
-            _actionRow(
-              icon: Icons.link_off,
-              color: AppColors.ke63030,
-              title: s.smartRingUnbind,
-              subtitle: s.smartRingUnbindDesc,
-              destructive: true,
-              onTap: () => Navigator.pop(context, 'unbind'),
-            ),
-          ],
         ),
       ),
     );
@@ -876,9 +881,9 @@ class _SmartRingScreenState extends State<SmartRingScreen> {
           builder: (context) => const RingAlertSettingsScreen(),
         ));
         break;
-      case 'records':
+      case 'family':
         await Navigator.push(context, MaterialPageRoute<void>(
-          builder: (context) => const RingAlertsScreen(mine: true),
+          builder: (context) => const RingFamilyScreen(),
         ));
         break;
       case 'rename':

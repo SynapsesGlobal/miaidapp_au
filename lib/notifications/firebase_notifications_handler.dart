@@ -154,8 +154,7 @@ class FirebaseNotificationHandler extends NotificationHandler {
 void openRingAlertFromPush(Map<String, dynamic> data) {
   final nav = navigatorKey.currentState;
   if ('${data['self'] ?? ''}' == '1') {
-    // 自己的提醒：打开自己的提醒记录
-    nav?.push(MaterialPageRoute<void>(builder: (context) => const RingAlertsScreen(mine: true)));
+    // 自己的提醒：没有单独的记录页，点开通知只回到 App
     return;
   }
   final linkId = int.tryParse('${data['link_id'] ?? ''}');

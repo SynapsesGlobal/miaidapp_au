@@ -88,7 +88,7 @@ class _MeScreenState extends State<MeScreen> {
                 onTap: () => _push(LocationTracking()),
               ),
               const _ItemDivider(),
-              // 家人共享只放在这里、不放戒指页：添加家人是为了看对方的数据，自己不需要有戒指
+              // 家人共享：没有戒指的人也要能添加家人看对方数据，所以放在这里；戒指看板菜单里也有入口
               _MeItem(
                 iconData: Icons.family_restroom,
                 label: l10n.ringFamily,
