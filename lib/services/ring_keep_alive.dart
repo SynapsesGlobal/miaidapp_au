@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:miaid/generated/l10n.dart';
 import 'package:miaid/services/smart_ring_service.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 /// Android：戒指已绑定时挂一个前台服务（常驻通知）保活，让 App 退到后台后
 /// [SmartRingService] 的蓝牙连接、定时同步和 RingCloudSync 的上传能继续；解绑后停止。
@@ -45,6 +46,12 @@ class RingKeepAlive {
     _syncing = true;
     try {
       if (want) {
+        // Android 14+：connectedDevice 类型前台服务要求至少有蓝牙运行时权限，
+        // 没有权限时原生 startForeground 会抛异常，这里先挡掉，等下次回前台再试
+        if (!await Permission.bluetoothConnect.isGranted) {
+          debugPrint('SmartRing: keep-alive skipped, bluetooth permission not granted');
+          return;
+        }
         String title;
         String text;
         try {
